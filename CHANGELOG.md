@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Streaming over curl no longer fails on PHP 8.1. The transport used
+  `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
+  streamed answer on 8.1 stopped with an undefined-constant error. On 8.1
+  it now uses `CURLOPT_PROGRESSFUNCTION`, which stops a stream the same way.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

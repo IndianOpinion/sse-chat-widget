@@ -76,14 +76,21 @@ final class CurlTransport implements Transport
                 }
                 return strlen($data);
             },
-            CURLOPT_XFERINFOFUNCTION => static function () use (&$aborted, $onIdle): int {
-                if ($onIdle()) {
-                    $aborted = true;
-                    return 1;
-                }
-                return 0;
-            },
         ];
+        $progress = static function () use (&$aborted, $onIdle): int {
+            if ($onIdle()) {
+                $aborted = true;
+                return 1;
+            }
+            return 0;
+        };
+        // PHP defines CURLOPT_XFERINFOFUNCTION from 8.2. On 8.1 the older
+        // progress option takes the same callback and stops the same way.
+        if (defined('CURLOPT_XFERINFOFUNCTION')) {
+            $options[CURLOPT_XFERINFOFUNCTION] = $progress;
+        } else {
+            $options[CURLOPT_PROGRESSFUNCTION] = $progress;
+        }
         if (defined('CURLOPT_PROTOCOLS_STR')) {
             $options[CURLOPT_PROTOCOLS_STR] = 'https,http';
         }

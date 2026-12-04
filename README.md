@@ -298,7 +298,9 @@ stream with `fetch` and parses the frames itself.
 
 **Why no nonce?** Pages with the widget are often served from a cache, so a
 nonce in the page would be stale. The Origin check, the signed session token
-and the limits take its place.
+and the limits take its place. The Origin check stops other sites' pages from
+using the endpoint through a reader's browser. It does not stop a script,
+which can send any header; the token and the limits bound that.
 
 **Can a reader change the model or the prompt?** No. The stream route reads
 four keys and ignores the rest. The history the model sees is held on the

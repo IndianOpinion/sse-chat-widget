@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Origin check: an `Origin` or `Referer` with userinfo, such as
+  `https://evil.example@your-site.example`, no longer passes. Values are now
+  parsed strictly (scheme, host, port), an `Origin` must be a bare origin, and
+  the `Referer` fallback compares scheme and port as well as the host (#9).
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The `sse-chat/widget` block now ships `blocks/widget/editor.asset.php`.
+  Without it, WordPress 6.4 (the declared minimum) refused to register the
+  block's editor script, so the block never reached the inserter. On 6.5
+  and later the script now also declares its `wp-*` dependencies (#10).
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the Composer install now works. The package and
+  `indianopinion/llm-json-php` are not on Packagist yet, so the README adds
+  each as a `vcs` repository with `"no-api": true` before `composer require`,
+  and says the Packagist listing is pending.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

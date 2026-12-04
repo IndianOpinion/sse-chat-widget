@@ -40,17 +40,37 @@ without it answers arrive in one piece and are replayed in short pieces.
 **From a release archive (no Composer).** Unzip into
 `wp-content/plugins/sse-chat-widget/` and activate. Nothing else is needed.
 
-**With Composer.**
+**With Composer.** The package is not on Packagist yet; the listing is
+pending. Until it is, tell Composer to read it from GitHub, then require it.
+Run this in a project that has a `composer.json` (run `composer init` first
+if it has none):
 
 ```sh
+composer config repositories.sse-chat-widget '{"type": "vcs", "url": "https://github.com/IndianOpinion/sse-chat-widget", "no-api": true}'
 composer require indianopinion/sse-chat-widget
 ```
 
+`"no-api": true` makes Composer read the repository with git over HTTPS
+instead of the GitHub API. A plain `vcs` entry calls the API once for every
+branch and tag, and GitHub refuses anonymous callers after 60 calls an hour,
+so it fails without a GitHub token.
+
+The package type is `wordpress-plugin`. Composer puts it in
+`vendor/indianopinion/sse-chat-widget/` unless the project uses
+`composer/installers` (as Bedrock does), which puts it in the plugins folder.
+
 **Optional: the buffered-json caller.** It needs
-[`indianopinion/llm-json-php`](https://github.com/IndianOpinion/llm-json-php).
-With Composer, add the `vcs` repository and require it. Without Composer,
-copy the library to `wp-content/plugins/sse-chat-widget/lib/llm-json-php/`;
-the plugin loads its `bootstrap.php` from there.
+[`indianopinion/llm-json-php`](https://github.com/IndianOpinion/llm-json-php),
+which is not on Packagist yet either. With Composer:
+
+```sh
+composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
+composer require indianopinion/llm-json-php
+```
+
+Without Composer, copy the library to
+`wp-content/plugins/sse-chat-widget/lib/llm-json-php/`; the plugin loads its
+`bootstrap.php` from there.
 
 **As a must-use plugin.** Copy the plugin folder to
 `wp-content/mu-plugins/sse-chat-widget/` and

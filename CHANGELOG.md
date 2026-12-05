@@ -8,6 +8,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Streaming over curl no longer fails on PHP 8.1. The transport used
+  `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
+  streamed answer on 8.1 stopped with an undefined-constant error. On 8.1
+  it now uses `CURLOPT_PROGRESSFUNCTION`, which stops a stream the same way.
+- Origin check: an `Origin` or `Referer` with userinfo, such as
+  `https://evil.example@your-site.example`, no longer passes. Values are now
+  parsed strictly (scheme, host, port), an `Origin` must be a bare origin, and
+  the `Referer` fallback compares scheme and port as well as the host (#9).
+- The `sse-chat/widget` block now ships `blocks/widget/editor.asset.php`.
+  Without it, WordPress 6.4 (the declared minimum) refused to register the
+  block's editor script, so the block never reached the inserter. On 6.5
+  and later the script now also declares its `wp-*` dependencies (#10).
+- README: the Composer install now works. The package and
+  `indianopinion/llm-json-php` are not on Packagist yet, so the README adds
+  each as a `vcs` repository with `"no-api": true` before `composer require`,
+  and says the Packagist listing is pending. It also gives the steps that put
+  the plugin in the site's plugins folder rather than `vendor/` (allowing and
+  requiring `composer/installers`, and `installer-paths` when `composer.json`
+  is not in the WordPress root), and says that `llm-json-php` installed by
+  Composer is found only when the site loads `vendor/autoload.php`.
 - The curl transport now limits requests to `http` and `https` on PHP 8.1 and 8.2 too. It set `CURLOPT_PROTOCOLS_STR` only, which PHP defines from 8.3, so on older PHP no limit was applied; it now falls back to `CURLOPT_PROTOCOLS`.
 
 ## [0.1.0] - 2026-11-19

@@ -8,6 +8,7 @@
     <file>autoload.php</file>
     <file>mu-plugin</file>
     <file>examples</file>
+    <file>blocks</file>
     <exclude-pattern>tests/stubs/*</exclude-pattern>
     <arg name="extensions" value="php"/>
     <arg name="colors"/>

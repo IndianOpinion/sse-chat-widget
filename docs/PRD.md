@@ -167,9 +167,14 @@ Nothing is streamed and no model is called.
 11. Plugin disabled in settings: 503 `disabled`.
 12. Origin check. If the request carries an `Origin` header, it must match
     the site's home URL origin or an entry in the allowed origins setting.
-    If there is no `Origin`, the `Referer` host must match. If neither
-    header is present the request is refused. Failure: 403
-    `origin_refused`. This stops other sites from embedding the endpoint.
+    If there is no `Origin`, the origin of the `Referer` (scheme, host and
+    port) must match. Values are parsed strictly: an `Origin` must be a bare
+    origin, and a value with userinfo or any other odd spelling in its
+    authority is refused. If neither header is present the request is
+    refused. Failure: 403 `origin_refused`. This stops other sites' pages
+    from using the endpoint through a reader's browser; it does not stop a
+    script, which can send any header, so the session token and the limits
+    bound scripted use.
 13. Method other than `POST`: 405. Body not JSON or not an object: 400
     `bad_request`. Body larger than 16 KB: 413 `too_large`.
 14. Session token missing, malformed, wrong HMAC or expired: 401

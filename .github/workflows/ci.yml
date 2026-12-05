@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: sse_chat_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      SSE_CHAT_TEST_DB_HOST: 127.0.0.1
+      SSE_CHAT_TEST_DB_USER: root
+      SSE_CHAT_TEST_DB_NAME: sse_chat_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, mysqli, curl, pcntl, posix
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Lint
+        run: find src tests examples mu-plugin blocks -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && php -l sse-chat-widget.php && php -l uninstall.php && php -l autoload.php
+      - name: PHPCS
+        run: vendor/bin/phpcs -q
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+      - name: PHPUnit (unit and database)
+        run: vendor/bin/phpunit
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Widget tests
+        run: node --test tests/js/widget.test.mjs
+      - name: Widget size budget
+        run: |
+          js=$(gzip -c assets/sse-chat-widget.js | wc -c)
+          css=$(gzip -c assets/sse-chat-widget.css | wc -c)
+          echo "js=$js css=$css"
+          test "$js" -lt 12288 && test "$css" -lt 4096

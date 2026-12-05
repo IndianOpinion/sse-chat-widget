@@ -12,6 +12,10 @@ uses [Semantic Versioning](https://semver.org/).
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1
   it now uses `CURLOPT_PROGRESSFUNCTION`, which stops a stream the same way.
+- Origin check: an `Origin` or `Referer` with userinfo, such as
+  `https://evil.example@your-site.example`, no longer passes. Values are now
+  parsed strictly (scheme, host, port), an `Origin` must be a bare origin, and
+  the `Referer` fallback compares scheme and port as well as the host (#9).
 
 ## [0.1.0] - 2026-11-19
 

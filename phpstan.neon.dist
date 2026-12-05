@@ -6,6 +6,7 @@ parameters:
         - uninstall.php
         - autoload.php
         - mu-plugin
+        - blocks
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php

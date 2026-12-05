@@ -86,6 +86,8 @@ final class CurlTransport implements Transport
         ];
         if (defined('CURLOPT_PROTOCOLS_STR')) {
             $options[CURLOPT_PROTOCOLS_STR] = 'https,http';
+        } else {
+            $options += self::protocolMask();
         }
         curl_setopt_array($handle, $options);
 
@@ -97,5 +99,18 @@ final class CurlTransport implements Transport
         curl_close($handle);
 
         return new TransportResult($status, $errorBody, $error, $aborted, $firstByte);
+    }
+
+    /**
+     * PHP defines CURLOPT_PROTOCOLS_STR from 8.3 (and only with libcurl
+     * 7.85 or later). Before that, the same limit is the older bit mask,
+     * which libcurl still honours. Redirects are off, so no redirect
+     * protocol limit is needed.
+     *
+     * @return array<int, int>
+     */
+    private static function protocolMask(): array
+    {
+        return [CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP];
     }
 }

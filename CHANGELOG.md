@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The curl transport now limits requests to `http` and `https` on PHP 8.1 and 8.2 too. It set `CURLOPT_PROTOCOLS_STR` only, which PHP defines from 8.3, so on older PHP no limit was applied; it now falls back to `CURLOPT_PROTOCOLS`.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

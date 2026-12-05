@@ -41,23 +41,45 @@ without it answers arrive in one piece and are replayed in short pieces.
 `wp-content/plugins/sse-chat-widget/` and activate. Nothing else is needed.
 
 **With Composer.** The package is not on Packagist yet; the listing is
-pending. Until it is, tell Composer to read it from GitHub, then require it.
-Run this in a project that has a `composer.json` (run `composer init` first
-if it has none):
+pending. Until it is, tell Composer to read it from GitHub. The package type
+is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where
+WordPress never loads it, unless the project uses
+[`composer/installers`](https://github.com/composer/installers). This package
+does not pull that in, so the project has to. Run these where your
+`composer.json` is (run `composer init` first if there is none):
 
 ```sh
 composer config repositories.sse-chat-widget '{"type": "vcs", "url": "https://github.com/IndianOpinion/sse-chat-widget", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/sse-chat-widget
 ```
 
-`"no-api": true` makes Composer read the repository with git over HTTPS
-instead of the GitHub API. A plain `vcs` entry calls the API once for every
-branch and tag, and GitHub refuses anonymous callers after 60 calls an hour,
-so it fails without a GitHub token.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer
+  2.2 and later refuse to run a plugin that `allow-plugins` does not list.
+  Without that line, `composer require composer/installers` stops with
+  "blocked by your allow-plugins config" when it cannot ask (CI, scripts,
+  `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in
+  `wp-content/plugins/sse-chat-widget/` relative to `composer.json`. That is
+  your site's plugins folder only when `composer.json` sits in the WordPress
+  root (next to `wp-config.php`). If it sits elsewhere, say where the plugins
+  folder is **before** requiring the plugin, with the path relative to
+  `composer.json`, for example for WordPress in `web/`:
 
-The package type is `wordpress-plugin`. Composer puts it in
-`vendor/indianopinion/sse-chat-widget/` unless the project uses
-`composer/installers` (as Bedrock does), which puts it in the plugins folder.
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the
+  plugin, so there only the first and last commands are needed.
+- `"no-api": true` makes Composer read the repository with git over HTTPS
+  instead of the GitHub API. A plain `vcs` entry reads every branch and tag
+  through the API, which allows anonymous callers 60 requests an hour, so it
+  often fails without a GitHub token on shared machines and CI runners. With
+  `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+Then activate the plugin in the plugins folder as usual.
 
 **Optional: the buffered-json caller.** It needs
 [`indianopinion/llm-json-php`](https://github.com/IndianOpinion/llm-json-php),
@@ -67,6 +89,16 @@ which is not on Packagist yet either. With Composer:
 composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
 composer require indianopinion/llm-json-php
 ```
+
+The library is a plain Composer library, so it stays in the project's
+`vendor/` folder. The plugin does not load Composer's autoloader; it only
+checks whether the library's classes can be found. So this route works only
+on a site that loads the project's `vendor/autoload.php` before plugins load.
+Bedrock does. On a plain WordPress site, add it to `wp-config.php` above the
+line that loads `wp-settings.php`, with the path to your `vendor/` folder, for
+example `require_once __DIR__ . '/vendor/autoload.php';` when `composer.json`
+is in the WordPress root. Otherwise Settings keeps saying the library is not
+installed.
 
 Without Composer, copy the library to
 `wp-content/plugins/sse-chat-widget/lib/llm-json-php/`; the plugin loads its

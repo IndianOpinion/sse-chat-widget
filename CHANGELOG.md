@@ -11,7 +11,11 @@ uses [Semantic Versioning](https://semver.org/).
 - README: the Composer install now works. The package and
   `indianopinion/llm-json-php` are not on Packagist yet, so the README adds
   each as a `vcs` repository with `"no-api": true` before `composer require`,
-  and says the Packagist listing is pending.
+  and says the Packagist listing is pending. It also gives the steps that put
+  the plugin in the site's plugins folder rather than `vendor/` (allowing and
+  requiring `composer/installers`, and `installer-paths` when `composer.json`
+  is not in the WordPress root), and says that `llm-json-php` installed by
+  Composer is found only when the site loads `vendor/autoload.php`.
 
 ## [0.1.0] - 2026-11-19
 

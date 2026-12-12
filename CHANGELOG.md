@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- The provider base URL may no longer point at a private, loopback, link-local or reserved address (for example `https://10.0.0.5`, `https://169.254.169.254`, `https://127.0.0.2`, IPv4-mapped IPv6). An address in the URL is refused on save; a host name is resolved before each model call and a private result stops the call before any request, and with it the API key, is sent. `localhost`, `127.0.0.1` and `::1` stay allowed for local development. A provider on a private network needs the new `sse_chat_allow_private_provider` filter to return true. The status box and `wp sse-chat status` show a Provider address row with the reason when calls are refused (#32).
+
 ### Fixed
 
 - Streaming over curl no longer fails on PHP 8.1. The transport used

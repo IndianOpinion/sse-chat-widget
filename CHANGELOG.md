@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `wp sse-chat ask` takes the context post as `--context-post=<id>`, not `--context=<id>`. `--context` is a WP-CLI global argument, so the old name made WP-CLI print a conflict warning on every `wp sse-chat` command, and `--context=123` was read by WP-CLI itself rather than by the command (#22).
+
 ### Fixed
 
 - Streaming over curl no longer fails on PHP 8.1. The transport used

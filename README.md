@@ -246,7 +246,7 @@ WP-CLI:
 ```sh
 wp sse-chat status
 wp sse-chat kill on|off
-wp sse-chat ask "When did the bridge open?" [--context=123]
+wp sse-chat ask "When did the bridge open?" [--context-post=123]
 wp sse-chat index status|rebuild        # reports that the vector index is not shipped yet
 wp sse-chat logs export --from=2026-11-01 --to=2026-11-30 [--format=csv|json]
 wp sse-chat logs purge [--older-than=<days>] [--yes]

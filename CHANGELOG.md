@@ -8,6 +8,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Multisite: network activation now creates the tables and the hourly event on every site, and a site created later while the plugin is network-active gets them at once. Before, only the main site had tables, and other sites logged missing-table database errors until an administrator opened their dashboard (#23).
+- Multisite: network deactivation clears the hourly event on every site, and uninstall cleans every site (options, transients, counters table, cron), each site keeping or deleting its log by its own setting. Before, both ran on the main site only (#25).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

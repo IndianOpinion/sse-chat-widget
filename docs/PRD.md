@@ -624,7 +624,7 @@ citations, tokens), `sse_chat_request_refused` (code, ip hash),
 - `wp sse-chat status` (enabled, kill switch, today's counts, caps, caller,
   retriever, index state).
 - `wp sse-chat kill on|off`.
-- `wp sse-chat ask "<question>" [--context=<post>]` (runs the full path,
+- `wp sse-chat ask "<question>" [--context-post=<post>]` (runs the full path,
   prints the answer and sources, counts against caps, logged as
   `admin_test`).
 - `wp sse-chat index rebuild|status`.

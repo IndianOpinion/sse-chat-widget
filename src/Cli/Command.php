@@ -67,7 +67,7 @@ final class Command
      * <question>
      * : The question.
      *
-     * [--context=<post>]
+     * [--context-post=<post>]
      * : Post id of a context page.
      *
      * @param list<string> $args
@@ -76,7 +76,7 @@ final class Command
     public function ask(array $args, array $assoc): void
     {
         $question = $args[0] ?? '';
-        $out = Plugin::service()->adminTest($question, (int) ($assoc['context'] ?? 0), get_current_user_id());
+        $out = Plugin::service()->adminTest($question, self::contextPost($assoc), get_current_user_id());
         if ($out['refusal'] !== null) {
             \WP_CLI::error('Refused: ' . $out['refusal']->errorCode . ' (HTTP ' . $out['refusal']->status . ')');
         }
@@ -97,6 +97,20 @@ final class Command
                 \WP_CLI::line(sprintf('[%s] %s %s', (string) ($s['n'] ?? ''), (string) ($s['title'] ?? ''), (string) ($s['url'] ?? '')));
             }
         }
+    }
+
+    /**
+     * The context post id given to ask, 0 when none. The option is
+     * --context-post because --context is a WP-CLI global argument (it
+     * chooses how WordPress is loaded) and a command option of that name
+     * makes WP-CLI print a conflict warning on every sse-chat command.
+     *
+     * @param array<string, string|bool> $assoc
+     */
+    public static function contextPost(array $assoc): int
+    {
+        $value = $assoc['context-post'] ?? '';
+        return is_string($value) && preg_match('/^\d+$/', $value) === 1 ? (int) $value : 0;
     }
 
     /**

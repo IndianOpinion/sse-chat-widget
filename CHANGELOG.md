@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The CSV export (log screen and `wp sse-chat logs export`) neutralises a formula cell behind leading spaces or line breaks too, such as ` =2+5`. Spreadsheets skip leading spaces before parsing, so those cells were still read as formulas. The check is now `LogPage::csvCell()`, used for every column (#31).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

@@ -255,6 +255,12 @@ wp sse-chat logs purge [--older-than=<days>] [--yes]
 `logs purge` prints the count first. Without `--yes` it asks, and when not
 run in a terminal it deletes nothing.
 
+Without `--user`, WP-CLI runs as no user and is trusted like the shell it
+runs in. With `--user`, `kill` and `ask` need the settings capability,
+`logs export` the log-read capability and `logs purge` the log-delete
+capability (all `manage_options` unless the `sse_chat_capability` filter
+says otherwise); a user without it gets an error and nothing changes.
+
 Constants: `SSE_CHAT_API_KEY`, `SSE_CHAT_KILL` (true pauses the chat and
 cannot be undone from the screen), `SSE_CHAT_INDEX_DIR`,
 `SSE_CHAT_DELETE_LOG_ON_UNINSTALL`, `SSE_CHAT_VERSION`.

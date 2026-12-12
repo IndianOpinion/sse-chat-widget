@@ -631,6 +631,10 @@ citations, tokens), `sse_chat_request_refused` (code, ip hash),
 - `wp sse-chat logs export --from=<date> --to=<date> [--format=csv|json]`.
 - `wp sse-chat logs purge --older-than=<days> [--yes]`. With no
   `--older-than`, it uses the retention setting. Prints the count first.
+- Without `--user` the CLI is trusted like the shell. With `--user`,
+  `kill` and `ask` apply the settings capability, `logs export` the
+  log-read capability and `logs purge` the log-delete capability, and
+  refuse with an error when the user lacks it.
 
 ### 5.7 Constants
 

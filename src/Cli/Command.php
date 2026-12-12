@@ -12,6 +12,10 @@ use IndianOpinion\SseChatWidget\Settings;
 
 /**
  * WP-CLI: wp sse-chat status|kill|ask|index|logs (section 5.6).
+ *
+ * Without --user, WP-CLI runs as no user and is trusted like the shell it
+ * runs in. With --user, the commands that change state or read the log
+ * apply the same capability as the matching admin screen.
  */
 final class Command
 {
@@ -52,6 +56,7 @@ final class Command
         if ($state !== 'on' && $state !== 'off') {
             \WP_CLI::error('Use: wp sse-chat kill on|off');
         }
+        self::requireCapability('settings');
         if ($state === 'off' && defined('SSE_CHAT_KILL') && constant('SSE_CHAT_KILL') === true) {
             \WP_CLI::error('SSE_CHAT_KILL is defined as true in wp-config.php; remove it there to turn the chat back on.');
         }
@@ -75,6 +80,7 @@ final class Command
      */
     public function ask(array $args, array $assoc): void
     {
+        self::requireCapability('settings');
         $question = $args[0] ?? '';
         $out = Plugin::service()->adminTest($question, (int) ($assoc['context'] ?? 0), get_current_user_id());
         if ($out['refusal'] !== null) {
@@ -151,6 +157,7 @@ final class Command
         $store = new WpdbLogStore($wpdb);
         $action = $args[0] ?? '';
         if ($action === 'export') {
+            self::requireCapability('log_read');
             $format = (string) ($assoc['format'] ?? 'csv');
             $from = (string) ($assoc['from'] ?? '');
             $to = (string) ($assoc['to'] ?? '');
@@ -171,6 +178,7 @@ final class Command
         if ($action !== 'purge') {
             \WP_CLI::error('Use: wp sse-chat logs export|purge');
         }
+        self::requireCapability('log_delete');
         $result = self::purge($store, Settings::load(), $assoc, self::interactive(), time(), get_current_user_id());
         if ($result['error'] !== null) {
             \WP_CLI::error($result['error']);
@@ -203,6 +211,32 @@ final class Command
             \WP_CLI::confirm(sprintf('Delete %d conversations?', $count));
         }
         return ['deleted' => $store->deleteOlderThan($days, $now, $userId, 'cli'), 'error' => null];
+    }
+
+    /**
+     * Null when the current CLI user may act in this capability context
+     * (settings, log_read or log_delete), else the error to print. No user
+     * (user id 0, no --user) is the shell and may act.
+     */
+    public static function capabilityError(string $context): ?string
+    {
+        $userId = get_current_user_id();
+        if ($userId === 0) {
+            return null;
+        }
+        $cap = Plugin::capability($context);
+        if (current_user_can($cap)) {
+            return null;
+        }
+        return sprintf('User %d does not have the "%s" capability this command needs. Nothing was changed.', $userId, $cap);
+    }
+
+    private static function requireCapability(string $context): void
+    {
+        $error = self::capabilityError($context);
+        if ($error !== null) {
+            \WP_CLI::error($error);
+        }
     }
 
     private static function interactive(): bool

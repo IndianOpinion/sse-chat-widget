@@ -733,7 +733,8 @@ logging (case 82) rather than writing partial rows.
 
 - PHP 8.1, 8.2, 8.3. WordPress 6.4+. MySQL 5.7+ or MariaDB 10.4+.
 - Works as a normal plugin. As a must-use plugin through a loader file;
-  tables are then created on the first admin page load.
+  tables are then created on the first admin page load by a user with
+  the settings capability.
 - nginx with FastCGI: `X-Accel-Buffering: no` turns off proxy buffering
   per response; FastCGI buffering in some configs still holds bytes, and
   the README gives the location block to use.

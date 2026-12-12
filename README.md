@@ -108,7 +108,8 @@ Without Composer, copy the library to
 `wp-content/mu-plugins/sse-chat-widget/` and
 `mu-plugin/sse-chat-widget-loader.php` to `wp-content/mu-plugins/`. Must-use
 plugins have no activation hook, so the tables are created on the first
-admin page load.
+admin page load by a user who can manage the plugin (`manage_options` by
+default).
 
 ## Quick start
 

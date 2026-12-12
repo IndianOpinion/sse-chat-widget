@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Deleting a WordPress user deletes their chat conversations and messages, the same end state as the personal data eraser, with one audit entry (route `user_deleted`). On multisite this happens on every site when the user is deleted from the network; removing a user from one site keeps the log. The `sse_chat_erase_on_user_delete` filter turns it off. Before, the rows stayed tied to the deleted user's id (#29).
 - Multisite: network activation now creates the tables and the hourly event on every site, and a site created later while the plugin is network-active gets them at once. Before, only the main site had tables, and other sites logged missing-table database errors until an administrator opened their dashboard (#23).
 - Multisite: network deactivation clears the hourly event on every site, and uninstall cleans every site (options, transients, counters table, cron), each site keeping or deleting its log by its own setting. Before, both ran on the main site only (#25).
 - Streaming over curl no longer fails on PHP 8.1. The transport used

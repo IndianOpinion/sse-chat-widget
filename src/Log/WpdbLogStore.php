@@ -175,6 +175,17 @@ final class WpdbLogStore implements TurnLog
     }
 
     /**
+     * Conversations kept for a logged-in user.
+     */
+    public function countForUser(int $wpUserId): int
+    {
+        return (int) $this->db->get_var($this->db->prepare(
+            "SELECT COUNT(*) FROM {$this->conversations} WHERE user_id = %d",
+            $wpUserId
+        ));
+    }
+
+    /**
      * @param list<string> $ids
      */
     private function deleteIds(array $ids): int

@@ -217,7 +217,8 @@ Filters: `sse_chat_settings_defaults`, `sse_chat_capability` (cap, context:
 `settings`, `log_read`, `log_delete`), `sse_chat_client_ip`,
 `sse_chat_verify_request`, `sse_chat_model_caller`, `sse_chat_retriever`,
 `sse_chat_post_allowed`, `sse_chat_passage`, `sse_chat_prompt`,
-`sse_chat_display_strings`, `sse_chat_log_row`. `sse_chat_post_vectors` and
+`sse_chat_display_strings`, `sse_chat_log_row`,
+`sse_chat_erase_on_user_delete` (bool, user id). `sse_chat_post_vectors` and
 `sse_chat_embed_query` are reserved for the vector retriever (roadmap).
 
 Actions: `sse_chat_answer_completed`, `sse_chat_request_refused`,
@@ -321,6 +322,11 @@ settings screen has a "Check anonymous REST access" button.
 - The plugin adds a privacy policy suggestion, a personal data exporter and
   an eraser for logged-in readers. Anonymous rows are keyed only by session
   and IP hash.
+- Deleting a WordPress user deletes their conversations and messages, as
+  the eraser does (on multisite: when the user is deleted from the network,
+  on every site; removing them from one site keeps the log). The audit
+  trail keeps its record of the deletion. To keep the log after a user is
+  deleted, return false from the `sse_chat_erase_on_user_delete` filter.
 - "Forget this conversation" hides the conversation from the chat and
   clears its working history. It does not delete or change any log row, and
   does not lower any limit. The reader is told the site keeps its own record

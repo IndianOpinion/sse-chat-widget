@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace IndianOpinion\SseChatWidget;
 
+use IndianOpinion\SseChatWidget\Log\Schema;
 use IndianOpinion\SseChatWidget\Log\WpdbLogStore;
+use IndianOpinion\SseChatWidget\Support\DebugLog;
 
 /**
  * Privacy policy suggestion, personal data exporter and eraser for
@@ -81,6 +83,57 @@ final class Privacy
             ];
         }
         return ['data' => $data, 'done' => count($rows) < self::PAGE];
+    }
+
+    /**
+     * delete_user: on a single site, deleting a user deletes their
+     * conversations and messages, as the eraser does. On multisite this
+     * action means "removed from one site", and the user still exists, so
+     * only wpmu_delete_user acts there.
+     */
+    public static function onDeleteUser(int $userId): void
+    {
+        if (function_exists('is_multisite') && is_multisite()) {
+            return;
+        }
+        self::eraseDeletedUser($userId);
+    }
+
+    /**
+     * wpmu_delete_user: the user is deleted from the network, so their
+     * conversations go on every site that has the log tables.
+     */
+    public static function onDeleteNetworkUser(int $userId): void
+    {
+        Plugin::forEachSite(true, static function () use ($userId): void {
+            self::eraseDeletedUser($userId);
+        });
+    }
+
+    /**
+     * Delete the user's conversations and messages on the current site. The
+     * audit trail keeps its record of the deletion. Sites that must keep
+     * the log after a user is deleted turn this off with the
+     * sse_chat_erase_on_user_delete filter. A failure is logged and never
+     * stops the user deletion.
+     */
+    private static function eraseDeletedUser(int $userId): void
+    {
+        if ($userId <= 0 || !apply_filters('sse_chat_erase_on_user_delete', true, $userId)) {
+            return;
+        }
+        if (get_option(Schema::VERSION_OPTION, '') === '') {
+            return; // The log tables were never created on this site.
+        }
+        global $wpdb;
+        try {
+            $store = new WpdbLogStore($wpdb);
+            if ($store->countForUser($userId) > 0) {
+                $store->deleteForUser($userId, get_current_user_id(), 'user_deleted');
+            }
+        } catch (\Throwable $e) {
+            DebugLog::throttled('user_deleted', 'Could not delete the chat log of a deleted user: ' . $e->getMessage(), 60);
+        }
     }
 
     /**

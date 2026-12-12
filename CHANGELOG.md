@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Session tokens carry their expiry under the HMAC (format `v2`). Raising the session lifetime setting no longer extends tokens already issued past the `expires` they were given; lowering it still shortens them at once. Tokens issued by 0.1.0 stay valid for one lifetime after their issue time, so open conversations survive the upgrade (#30).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

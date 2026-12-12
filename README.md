@@ -172,8 +172,8 @@ old value and shows an error. Defaults can be changed in code with
 1. The page holds static markup: an endpoint URL and the page's post id. No
    nonce, no token, no prompt. Page caches can cache it.
 2. On first use the widget calls `POST /wp-json/sse-chat/v1/session` and
-   gets a signed session token (random id, issue time, HMAC) and the display
-   strings. It keeps them in `sessionStorage`.
+   gets a signed session token (random id, issue time, expiry, HMAC) and
+   the display strings. It keeps them in `sessionStorage`.
 3. A question goes to `POST /wp-json/sse-chat/v1/stream` as
    `{session, conversation, message, context_post}`. Nothing else is read.
 4. The server checks, in order: enabled, Origin (or Referer), method, body

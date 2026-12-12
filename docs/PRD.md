@@ -125,10 +125,11 @@ Numbers in brackets in section 12 refer to these cases.
    public display strings (title, greeting, placeholder, disclaimer, the
    message length limit). The widget keeps the token in `sessionStorage`.
    If storage is unavailable it keeps it in memory for the page.
-3. The session token is stateless: a random session id, the issue time and
-   an HMAC over both, keyed from the WordPress salts. It is not bound to
-   the IP, because mobile readers change IP mid-session. Lifetime default
-   24 hours.
+3. The session token is stateless: a random session id, the issue time,
+   the expiry and an HMAC over all three, keyed from the WordPress salts.
+   It is not bound to the IP, because mobile readers change IP mid-session.
+   Lifetime default 24 hours. Raising the lifetime setting applies to new
+   tokens only; lowering it also shortens tokens already issued.
 4. An expired or invalid token on the stream endpoint returns HTTP 401
    with code `session_invalid`. The widget fetches a new session once,
    silently, and resends the same message once. A second 401 shows the

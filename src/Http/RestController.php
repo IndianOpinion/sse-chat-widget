@@ -11,11 +11,14 @@ use IndianOpinion\SseChatWidget\Plugin;
 /**
  * The REST routes under sse-chat/v1 (section 5.1). Every method is routed
  * here so the checks run in the documented order and a wrong method gets
- * 405 rather than the REST server's 404.
+ * 405 rather than the REST server's 404. Only POST is accepted, so the
+ * Allow header says POST, not every method the route is registered for.
  */
 final class RestController
 {
     public const NAMESPACE = 'sse-chat/v1';
+
+    public const ALLOW = 'POST';
 
     public static function register(): void
     {
@@ -27,6 +30,21 @@ final class RestController
                 'permission_callback' => '__return_true',
             ]);
         }
+        // Core sets Allow from the registered methods at priority 10.
+        add_filter('rest_post_dispatch', [self::class, 'allowHeader'], 11, 3);
+    }
+
+    /**
+     * Allow names the one method the routes accept (RFC 9110, 10.2.1).
+     */
+    public static function allowHeader(mixed $response, mixed $server, mixed $request): mixed
+    {
+        $ours = $request instanceof \WP_REST_Request
+            && str_starts_with($request->get_route(), '/' . self::NAMESPACE . '/');
+        if ($ours && $response instanceof \WP_HTTP_Response) {
+            $response->header('Allow', self::ALLOW);
+        }
+        return $response;
     }
 
     public static function incoming(\WP_REST_Request $request): IncomingRequest

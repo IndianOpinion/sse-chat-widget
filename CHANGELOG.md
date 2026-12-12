@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The REST routes send `Allow: POST`. A wrong-method request got the right 405, but core built `Allow` from the registered methods and advertised `GET, POST, PUT, PATCH, DELETE`, none of which but POST is accepted (#24).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

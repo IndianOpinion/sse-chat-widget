@@ -42,7 +42,7 @@ final class SessionTest extends TestCase
 
         $tampered = substr($issued['token'], 0, -1) . (str_ends_with($issued['token'], 'a') ? 'b' : 'a');
         self::assertNull($tokens->verify($tampered, 1000));
-        $otherId = preg_replace('/^v1\.[0-9a-f]{32}/', 'v1.' . str_repeat('0', 32), $issued['token']);
+        $otherId = preg_replace('/^v2\.[0-9a-f]{32}/', 'v2.' . str_repeat('0', 32), $issued['token']);
         self::assertNull($tokens->verify($otherId, 1000));
         self::assertNull($tokens->verify($issued['token'], 1000 + 3600), 'expired at the lifetime');
         self::assertNull($tokens->verify('not-a-token', 1000));

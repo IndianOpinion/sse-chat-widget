@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Multisite: deleting a site drops this plugin's tables for that site (conversations, messages, audit, counters), through core's `wpmu_drop_tables` filter. Before, they stayed in the database for good, and uninstall could not reach them because a deleted site is no longer listed (#34).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

@@ -28,6 +28,12 @@ class wpdb
         $this->options = $prefix . 'options';
     }
 
+    public function get_blog_prefix(?int $blogId = null): string
+    {
+        $base = (string) preg_replace('/\d+_$/', '', $this->prefix);
+        return $blogId === null || $blogId <= 1 ? $base : $base . $blogId . '_';
+    }
+
     public function prepare(string $query, mixed ...$args): ?string
     {
         if (count($args) === 1 && is_array($args[0])) {

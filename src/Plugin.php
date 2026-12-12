@@ -37,6 +37,7 @@ final class Plugin
         add_action('rest_api_init', [RestController::class, 'register']);
         add_action(self::CRON_HOOK, [self::class, 'hourly']);
         add_action('admin_init', [self::class, 'maybeInstall']);
+        add_filter('wpmu_drop_tables', [self::class, 'dropTables'], 10, 2);
         add_action('admin_init', [Privacy::class, 'policyText']);
         add_filter('wp_privacy_personal_data_exporters', [Privacy::class, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [Privacy::class, 'registerEraser']);
@@ -94,6 +95,28 @@ final class Plugin
             global $wpdb;
             (new Schema($wpdb))->install();
         }
+    }
+
+    /**
+     * wpmu_drop_tables: when a site of a network is deleted with its
+     * tables, this plugin's tables for that site go with it, log included.
+     * Uninstall cannot reach them later, because a deleted site is no
+     * longer in get_sites().
+     *
+     * @param mixed $tables
+     * @return mixed
+     */
+    public static function dropTables($tables, int $siteId = 0)
+    {
+        if (!is_array($tables) || $siteId <= 0) {
+            return $tables;
+        }
+        global $wpdb;
+        $prefix = $wpdb->get_blog_prefix($siteId);
+        foreach (array_keys(Schema::COLUMNS) as $suffix) {
+            $tables[] = $prefix . $suffix;
+        }
+        return array_values(array_unique($tables));
     }
 
     /**

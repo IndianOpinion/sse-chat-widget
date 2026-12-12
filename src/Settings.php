@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace IndianOpinion\SseChatWidget;
 
+use IndianOpinion\SseChatWidget\Model\ProviderAddress;
+
 /**
  * Settings: defaults, validation and typed access.
  *
@@ -375,6 +377,8 @@ TPL;
                 $out['base_url'] = '';
             } elseif (!self::validBaseUrl($url)) {
                 $errors['base_url'] = 'Must be an https URL (http is allowed only for localhost).';
+            } elseif (($refused = (new ProviderAddress())->refusal($url, false)) !== null) {
+                $errors['base_url'] = $refused . ' Use a public address, or localhost for a local model.';
             } else {
                 $out['base_url'] = rtrim($url, '/');
             }

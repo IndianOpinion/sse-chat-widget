@@ -67,11 +67,11 @@ final class BufferedJsonCallerTest extends TestCase
     public function testWithoutLibraryTheOptionFallsBackToStreaming(): void
     {
         \WpStub::$filters['sse_chat_model_caller'] = [];
-        $factory = new CallerFactory($this->settings(['caller' => 'buffered-json']), new FakeTransport(), static fn (): bool => false);
+        $factory = new CallerFactory($this->settings(['caller' => 'buffered-json']), new FakeTransport(), static fn (): bool => false, static fn (string $host): array => ['203.0.113.10']);
         self::assertInstanceOf(StreamingCaller::class, $factory->make());
         self::assertNotNull($factory->notice());
 
-        $factory = new CallerFactory($this->settings(['caller' => 'buffered-json']), new FakeTransport(), static fn (): bool => true);
+        $factory = new CallerFactory($this->settings(['caller' => 'buffered-json']), new FakeTransport(), static fn (): bool => true, static fn (string $host): array => ['203.0.113.10']);
         self::assertInstanceOf(BufferedJsonCaller::class, $factory->make());
         self::assertSame('buffered-json', $factory->name());
         self::assertTrue(LlmJsonAsker::available(), 'the dev install has the library');

@@ -136,7 +136,7 @@ old value and shows an error. Defaults can be changed in code with
 | Setting | Default | Range | Notes |
 |---|---|---|---|
 | Enabled | off | | Off until you turn it on. |
-| Provider base URL | empty | https; http only for localhost | Never sent to the browser. |
+| Provider base URL | empty | https; http only for localhost; no private or reserved address | Never sent to the browser. A private-network provider needs the `sse_chat_allow_private_provider` filter. |
 | Model | empty | up to 128 characters | Never sent to the browser. |
 | API key | none | | Constant `SSE_CHAT_API_KEY`, then env `SSE_CHAT_API_KEY`, then the screen. Stored with autoload off; shown as its last four characters. |
 | Caller | `stream` | `stream`, `buffered-json` | `buffered-json` appears only when the library is installed. |
@@ -217,7 +217,8 @@ Filters: `sse_chat_settings_defaults`, `sse_chat_capability` (cap, context:
 `settings`, `log_read`, `log_delete`), `sse_chat_client_ip`,
 `sse_chat_verify_request`, `sse_chat_model_caller`, `sse_chat_retriever`,
 `sse_chat_post_allowed`, `sse_chat_passage`, `sse_chat_prompt`,
-`sse_chat_display_strings`, `sse_chat_log_row`. `sse_chat_post_vectors` and
+`sse_chat_display_strings`, `sse_chat_log_row`,
+`sse_chat_allow_private_provider` (bool). `sse_chat_post_vectors` and
 `sse_chat_embed_query` are reserved for the vector retriever (roadmap).
 
 Actions: `sse_chat_answer_completed`, `sse_chat_request_refused`,

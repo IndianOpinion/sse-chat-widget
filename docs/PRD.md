@@ -659,7 +659,7 @@ logging (case 82) rather than writing partial rows.
 | Setting | Default | Range |
 |---|---|---|
 | Enabled | off until a key and model are set | |
-| Provider base URL | empty | https only, except `localhost` for development |
+| Provider base URL | empty | https only, except `localhost` for development; no private or reserved address unless opted in |
 | Model | empty | up to 128 characters |
 | Caller | `stream` | `stream`, `buffered-json` (library present), filter |
 | Max output tokens | 600 | 64 to 4,000 |
@@ -714,7 +714,12 @@ logging (case 82) rather than writing partial rows.
   keyed only by session and IP hash. The README tells operators to set a
   retention period that matches their privacy notice and to purge.
 - Outbound requests go only to the configured base URL. The URL is
-  validated as https and passed through `wp_http_validate_url`.
+  validated as https, and its host may not be a private, loopback,
+  link-local or reserved address: an address written in the URL is
+  refused on save, and a host name is resolved and checked before each
+  model call. The documented local names (`localhost`, `127.0.0.1`,
+  `::1`) stay allowed for development; any other private address needs
+  the `sse_chat_allow_private_provider` filter to return true.
 
 ## 9. Performance budget
 

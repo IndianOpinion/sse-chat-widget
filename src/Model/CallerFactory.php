@@ -23,11 +23,13 @@ final class CallerFactory
 
     /**
      * @param (callable(): bool)|null $libraryAvailable
+     * @param (\Closure(string): list<string>)|null $resolve Host to IP addresses, for the provider address check; defaults to DNS.
      */
     public function __construct(
         private readonly Settings $settings,
         private readonly ?Transport $transport = null,
         private $libraryAvailable = null,
+        private readonly ?\Closure $resolve = null,
     ) {
     }
 
@@ -44,6 +46,14 @@ final class CallerFactory
 
         $key = Settings::apiKey()['key'];
         $base = $this->settings->string('base_url');
+
+        $refusal = (new ProviderAddress($this->resolve))->refusal($base, true);
+        if ($refusal !== null) {
+            $this->name = 'refused';
+            $this->notice = $refusal . ' Requests to it are not sent. Return true from sse_chat_allow_private_provider for a provider on a private network.';
+            DebugLog::throttled('provider_address', $this->notice, 3600);
+            return new RefusedCaller($refusal);
+        }
         // The transport timeout sits just past the stream maximum, so the chat
         // service's own deadline (case 49) fires first.
         $timeout = $this->settings->int('max_stream_seconds') + 5;

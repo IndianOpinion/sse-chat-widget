@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `wp sse-chat logs export` refuses a `--from` or `--to` that is not a real `YYYY-MM-DD` date, a `--from` after `--to`, and a `--format` other than `csv` or `json`, with an error naming the bad value and a non-zero exit. Before, `--from=bad` exported the whole log, an impossible date exported nothing, and an unknown format fell back to CSV, all with exit 0 (#21).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

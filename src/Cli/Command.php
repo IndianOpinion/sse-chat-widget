@@ -151,9 +151,13 @@ final class Command
         $store = new WpdbLogStore($wpdb);
         $action = $args[0] ?? '';
         if ($action === 'export') {
-            $format = (string) ($assoc['format'] ?? 'csv');
-            $from = (string) ($assoc['from'] ?? '');
-            $to = (string) ($assoc['to'] ?? '');
+            try {
+                $export = self::exportArgs($assoc);
+            } catch (\InvalidArgumentException $e) {
+                \WP_CLI::error($e->getMessage());
+                return;
+            }
+            ['format' => $format, 'from' => $from, 'to' => $to] = $export;
             if ($format === 'json') {
                 $store->export($from, $to, static function (array $rows): void {
                     foreach ($rows as $row) {
@@ -176,6 +180,47 @@ final class Command
             \WP_CLI::error($result['error']);
         }
         \WP_CLI::success(sprintf('%d conversations deleted.', $result['deleted']));
+    }
+
+    /**
+     * Check the export options. A date must be a real calendar date written
+     * YYYY-MM-DD, and the format must be csv or json. Anything else is an
+     * error: a typo must not turn into a full or empty export that exits 0.
+     *
+     * @param array<string, string|bool> $assoc
+     * @return array{format: string, from: string, to: string}
+     * @throws \InvalidArgumentException With a message naming the bad value.
+     */
+    public static function exportArgs(array $assoc): array
+    {
+        $format = $assoc['format'] ?? 'csv';
+        if (!is_string($format) || !in_array($format, ['csv', 'json'], true)) {
+            throw new \InvalidArgumentException(sprintf('Invalid --format "%s". Use csv or json.', is_string($format) ? $format : ''));
+        }
+        $dates = [];
+        foreach (['from', 'to'] as $name) {
+            $value = $assoc[$name] ?? '';
+            if ($value === '') {
+                $dates[$name] = '';
+                continue;
+            }
+            if (!is_string($value) || !self::isCalendarDate($value)) {
+                throw new \InvalidArgumentException(sprintf('Invalid --%s "%s". Use a date written YYYY-MM-DD.', $name, is_string($value) ? $value : ''));
+            }
+            $dates[$name] = $value;
+        }
+        if ($dates['from'] !== '' && $dates['to'] !== '' && $dates['from'] > $dates['to']) {
+            throw new \InvalidArgumentException(sprintf('--from %s is after --to %s.', $dates['from'], $dates['to']));
+        }
+        return ['format' => $format, 'from' => $dates['from'], 'to' => $dates['to']];
+    }
+
+    private static function isCalendarDate(string $value): bool
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) !== 1) {
+            return false;
+        }
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
     }
 
     /**

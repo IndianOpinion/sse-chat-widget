@@ -41,6 +41,8 @@ final class Plugin
         add_action('admin_init', [Privacy::class, 'policyText']);
         add_filter('wp_privacy_personal_data_exporters', [Privacy::class, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [Privacy::class, 'registerEraser']);
+        add_action('delete_user', [Privacy::class, 'onDeleteUser']);
+        add_action('wpmu_delete_user', [Privacy::class, 'onDeleteNetworkUser']);
 
         Widget::hooks();
         if (is_admin()) {

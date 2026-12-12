@@ -453,8 +453,10 @@ ARCHITECTURE.md, ruling Q6.
     "Delete eligible rows" button (capability, nonce, a confirmation that
     states the count), the per-conversation delete on the log screen,
     the WP-CLI purge command (needs `--yes` or an interactive
-    confirmation), or the WordPress personal data eraser run by an
-    administrator for a logged-in user. Each deletion writes one audit
+    confirmation), the WordPress personal data eraser run by an
+    administrator for a logged-in user, or an administrator deleting that
+    user (unless the `sse_chat_erase_on_user_delete` filter returns
+    false). Each deletion writes one audit
     entry (who, when, how many rows, by which route) that the plugin never
     deletes.
 72. The log screen lists conversations newest first with filters (date

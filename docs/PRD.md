@@ -747,6 +747,8 @@ logging (case 82) rather than writing partial rows.
 - CDNs: streaming responses pass through when not cached and not
   compressed by the origin. `Cache-Control: no-store` on both routes.
 - Object cache optional. Multisite: per-site settings, tables and caps.
+  Deleting a site of a network (with its tables) drops this plugin's
+  tables for that site, log included.
 - Security plugins that block anonymous REST access break the widget; the
   admin screen detects this with a loopback check and says so.
 

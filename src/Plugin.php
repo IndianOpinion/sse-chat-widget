@@ -37,6 +37,7 @@ final class Plugin
         add_action('rest_api_init', [RestController::class, 'register']);
         add_action(self::CRON_HOOK, [self::class, 'hourly']);
         add_action('admin_init', [self::class, 'maybeInstall']);
+        add_action('wp_initialize_site', [self::class, 'initializeSite'], 200);
         add_action('admin_init', [Privacy::class, 'policyText']);
         add_filter('wp_privacy_personal_data_exporters', [Privacy::class, 'registerExporter']);
         add_filter('wp_privacy_personal_data_erasers', [Privacy::class, 'registerEraser']);
@@ -68,7 +69,20 @@ final class Plugin
         }
     }
 
-    public static function activate(): void
+    /**
+     * Activation creates the tables and the hourly event. On a network
+     * activation it does so on every site, since each site has its own
+     * tables and its own cron.
+     */
+    public static function activate(bool $networkWide = false): void
+    {
+        self::forEachSite($networkWide, [self::class, 'installSite']);
+    }
+
+    /**
+     * Create the tables and schedule the hourly event on the current site.
+     */
+    public static function installSite(): void
     {
         global $wpdb;
         (new Schema($wpdb))->install();
@@ -78,11 +92,63 @@ final class Plugin
     }
 
     /**
-     * Deactivation stops scheduled events only (case 74).
+     * Deactivation stops scheduled events only (case 74), on every site
+     * when the plugin was network-active.
      */
-    public static function deactivate(): void
+    public static function deactivate(bool $networkWide = false): void
     {
-        wp_clear_scheduled_hook(self::CRON_HOOK);
+        self::forEachSite($networkWide, static function (): void {
+            wp_clear_scheduled_hook(self::CRON_HOOK);
+        });
+    }
+
+    /**
+     * A site created while the plugin is network-active gets its tables at
+     * once, not on its first admin page load.
+     */
+    public static function initializeSite(object $site): void
+    {
+        $id = isset($site->blog_id) && is_numeric($site->blog_id) ? (int) $site->blog_id : 0;
+        if ($id <= 0 || !self::networkActive()) {
+            return;
+        }
+        switch_to_blog($id);
+        try {
+            self::installSite();
+        } finally {
+            restore_current_blog();
+        }
+    }
+
+    public static function networkActive(): bool
+    {
+        if (!function_exists('is_multisite') || !is_multisite()) {
+            return false;
+        }
+        $active = get_site_option('active_sitewide_plugins', []);
+        return is_array($active) && isset($active[plugin_basename(self::file())]);
+    }
+
+    /**
+     * Run $fn on the current site, or on every site of the network when
+     * $allSites is true on a multisite install.
+     *
+     * @param callable(): void $fn
+     */
+    public static function forEachSite(bool $allSites, callable $fn): void
+    {
+        if (!$allSites || !function_exists('is_multisite') || !is_multisite()) {
+            $fn();
+            return;
+        }
+        foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $id) {
+            switch_to_blog((int) $id);
+            try {
+                $fn();
+            } finally {
+                restore_current_blog();
+            }
+        }
     }
 
     /**

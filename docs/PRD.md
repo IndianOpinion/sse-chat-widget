@@ -747,6 +747,10 @@ logging (case 82) rather than writing partial rows.
 - CDNs: streaming responses pass through when not cached and not
   compressed by the origin. `Cache-Control: no-store` on both routes.
 - Object cache optional. Multisite: per-site settings, tables and caps.
+  Network activation creates the tables and the hourly event on every
+  site, a site added later while the plugin is network-active gets them
+  when it is created, and network deactivation and uninstall clean every
+  site.
 - Security plugins that block anonymous REST access break the widget; the
   admin screen detects this with a loopback check and says so.
 

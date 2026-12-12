@@ -10,6 +10,21 @@ use IndianOpinion\SseChatWidget\State\CacheWorkingState;
 final class Uninstaller
 {
     /**
+     * Uninstall on every site of a multisite network, or on the one site.
+     * Each site's own "delete the log" setting applies to that site.
+     *
+     * @return array<int, array{log_deleted: bool}> Keyed by site id.
+     */
+    public static function runAll(): array
+    {
+        $results = [];
+        Plugin::forEachSite(true, static function () use (&$results): void {
+            $results[get_current_blog_id()] = self::run();
+        });
+        return $results;
+    }
+
+    /**
      * @return array{log_deleted: bool}
      */
     public static function run(): array

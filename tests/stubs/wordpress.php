@@ -49,6 +49,32 @@ final class WpStub
     public static array $remotePosts = [];
     /** @var array<string, mixed>|WP_Error|null */
     public static $remoteResponse = null;
+    public static bool $multisite = false;
+    /** @var list<int> */
+    public static array $sites = [1];
+    public static int $blogId = 1;
+    /** @var list<int> */
+    public static array $blogStack = [];
+    /** @var array<string, mixed> */
+    public static array $siteOptions = [];
+
+    /**
+     * Option and cron keys are per site: site 1 uses the bare name, so
+     * single-site tests read them as before.
+     */
+    public static function setBlog(int $id): void
+    {
+        self::$blogId = $id;
+        $prefix = $id === 1 ? 'wp_' : 'wp_' . $id . '_';
+        $GLOBALS['wpdb']->prefix = $prefix;
+        $GLOBALS['wpdb']->options = $prefix . 'options';
+        $GLOBALS['wpdb']->posts = $prefix . 'posts';
+    }
+
+    public static function key(string $name): string
+    {
+        return self::$blogId === 1 ? $name : self::$blogId . ':' . $name;
+    }
 
     public static function reset(): void
     {
@@ -68,6 +94,11 @@ final class WpStub
         self::$scheduled = [];
         self::$remotePosts = [];
         self::$remoteResponse = null;
+        self::$multisite = false;
+        self::$sites = [1];
+        self::$blogId = 1;
+        self::$blogStack = [];
+        self::$siteOptions = [];
     }
 
     public static function addPost(array $fields): WP_Post
@@ -147,28 +178,32 @@ function did_action_with(string $hook): array
 // Options and transients.
 function get_option(string $name, mixed $default = false): mixed
 {
-    return array_key_exists($name, WpStub::$options) ? WpStub::$options[$name] : $default;
+    $key = WpStub::key($name);
+    return array_key_exists($key, WpStub::$options) ? WpStub::$options[$key] : $default;
 }
 function update_option(string $name, mixed $value, mixed $autoload = null): bool
 {
-    WpStub::$options[$name] = $value;
+    $key = WpStub::key($name);
+    WpStub::$options[$key] = $value;
     if ($autoload !== null) {
-        WpStub::$autoload[$name] = (bool) $autoload;
+        WpStub::$autoload[$key] = (bool) $autoload;
     }
     return true;
 }
 function add_option(string $name, mixed $value = '', string $deprecated = '', mixed $autoload = true): bool
 {
-    if (array_key_exists($name, WpStub::$options)) {
+    $key = WpStub::key($name);
+    if (array_key_exists($key, WpStub::$options)) {
         return false;
     }
-    WpStub::$options[$name] = $value;
-    WpStub::$autoload[$name] = !in_array($autoload, [false, 'no', 'off'], true);
+    WpStub::$options[$key] = $value;
+    WpStub::$autoload[$key] = !in_array($autoload, [false, 'no', 'off'], true);
     return true;
 }
 function delete_option(string $name): bool
 {
-    unset(WpStub::$options[$name], WpStub::$autoload[$name]);
+    $key = WpStub::key($name);
+    unset(WpStub::$options[$key], WpStub::$autoload[$key]);
     return true;
 }
 function get_transient(string $name): mixed
@@ -271,17 +306,50 @@ function get_post_type(): string
 }
 function wp_next_scheduled(string $hook): int|false
 {
-    return WpStub::$scheduled[$hook] ?? false;
+    return WpStub::$scheduled[WpStub::key($hook)] ?? false;
 }
 function wp_schedule_event(int $ts, string $recurrence, string $hook): bool
 {
-    WpStub::$scheduled[$hook] = $ts;
+    WpStub::$scheduled[WpStub::key($hook)] = $ts;
     return true;
 }
 function wp_clear_scheduled_hook(string $hook): int
 {
-    unset(WpStub::$scheduled[$hook]);
+    unset(WpStub::$scheduled[WpStub::key($hook)]);
     return 1;
+}
+
+// Multisite.
+function is_multisite(): bool
+{
+    return WpStub::$multisite;
+}
+function get_current_blog_id(): int
+{
+    return WpStub::$blogId;
+}
+/**
+ * @param array<string, mixed> $args
+ * @return list<int>
+ */
+function get_sites(array $args = []): array
+{
+    return WpStub::$sites;
+}
+function switch_to_blog(int $id): bool
+{
+    WpStub::$blogStack[] = WpStub::$blogId;
+    WpStub::setBlog($id);
+    return true;
+}
+function restore_current_blog(): bool
+{
+    WpStub::setBlog(array_pop(WpStub::$blogStack) ?? 1);
+    return true;
+}
+function get_site_option(string $name, mixed $default = false): mixed
+{
+    return array_key_exists($name, WpStub::$siteOptions) ? WpStub::$siteOptions[$name] : $default;
 }
 
 // Users and security.

@@ -115,7 +115,7 @@ final class LogPage
 
     /**
      * Write CSV in batches (case 72). Cells that a spreadsheet would read as
-     * a formula are prefixed with a quote.
+     * a formula are prefixed with a quote (csvCell).
      *
      * @param resource $out
      */
@@ -126,16 +126,28 @@ final class LogPage
             foreach ($rows as $row) {
                 $line = [];
                 foreach (self::CSV_COLUMNS as $col) {
-                    $v = isset($row[$col]) ? (string) $row[$col] : '';
-                    if ($v !== '' && in_array($v[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-                        $v = "'" . $v;
-                    }
-                    $line[] = $v;
+                    $line[] = self::csvCell(isset($row[$col]) ? (string) $row[$col] : '');
                 }
                 fputcsv($out, $line, ',', '"', '\\');
             }
             flush();
         }, $batch);
+    }
+
+    /**
+     * Neutralise a cell a spreadsheet would read as a formula (CWE-1236):
+     * one whose first character, after any leading spaces or line breaks,
+     * is = + - @ tab or CR. Spreadsheets skip leading spaces before they
+     * parse, so " =1+1" is a formula too. The quote prefix makes the cell
+     * text.
+     */
+    public static function csvCell(string $v): string
+    {
+        $start = ltrim($v, " \n\x0B\x00");
+        if ($start !== '' && in_array($start[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $v;
+        }
+        return $v;
     }
 
     /**

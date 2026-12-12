@@ -381,9 +381,9 @@ TPL;
         }
 
         if (array_key_exists('model', $input)) {
-            $model = is_string($input['model']) ? trim($input['model']) : '';
-            if (strlen($model) > 128 || preg_match('/[\x00-\x1F\x7F]/', $model) === 1) {
-                $errors['model'] = 'Up to 128 characters, no control characters.';
+            $model = is_string($input['model']) ? trim($input['model']) : null;
+            if ($model === null || ($model !== '' && !self::validModel($model))) {
+                $errors['model'] = 'Up to 128 characters: letters, digits and . _ : / @ + - only, for example gpt-4o-mini or org/model:tag.';
             } else {
                 $out['model'] = $model;
             }
@@ -500,6 +500,16 @@ TPL;
         }
 
         return [$out, $errors];
+    }
+
+    /**
+     * A provider model id: letters, digits and the separators real ids use
+     * (org/model, model:tag, @scope/model, version dots). No spaces, no
+     * markup, no control characters.
+     */
+    public static function validModel(string $model): bool
+    {
+        return preg_match('~^[A-Za-z0-9@][A-Za-z0-9._:/@+-]{0,127}$~D', $model) === 1;
     }
 
     public static function validBaseUrl(string $url): bool

@@ -660,7 +660,7 @@ logging (case 82) rather than writing partial rows.
 |---|---|---|
 | Enabled | off until a key and model are set | |
 | Provider base URL | empty | https only, except `localhost` for development |
-| Model | empty | up to 128 characters |
+| Model | empty | up to 128 characters: letters, digits and `. _ : / @ + -` |
 | Caller | `stream` | `stream`, `buffered-json` (library present), filter |
 | Max output tokens | 600 | 64 to 4,000 |
 | Temperature | 0.3 | 0 to 1.5 |

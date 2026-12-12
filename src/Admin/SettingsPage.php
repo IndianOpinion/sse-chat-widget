@@ -300,7 +300,7 @@ final class SettingsPage
         echo '<table class="form-table" role="presentation"><tbody>';
         self::checkbox('enabled', 'Enabled', (bool) $values['enabled']);
         self::text('base_url', 'Provider base URL', (string) $values['base_url'], 'An OpenAI-compatible endpoint, for example https://api.example.com/v1. The plugin adds /chat/completions.');
-        self::text('model', 'Model', (string) $values['model'], 'Up to 128 characters. Never sent to the browser.');
+        self::text('model', 'Model', (string) $values['model'], 'The provider model id, up to 128 characters: letters, digits and . _ : / @ + -. Never sent to the browser.');
         echo '<tr><th scope="row"><label for="sse-chat-key">API key</label></th><td>';
         if ($key['source'] === 'constant' || $key['source'] === 'environment') {
             echo '<p>Set by the ' . esc_html($key['source']) . ' (' . esc_html(Settings::maskedKey()) . ').</p>';

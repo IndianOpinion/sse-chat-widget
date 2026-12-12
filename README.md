@@ -137,7 +137,7 @@ old value and shows an error. Defaults can be changed in code with
 |---|---|---|---|
 | Enabled | off | | Off until you turn it on. |
 | Provider base URL | empty | https; http only for localhost | Never sent to the browser. |
-| Model | empty | up to 128 characters | Never sent to the browser. |
+| Model | empty | up to 128 characters: letters, digits and `. _ : / @ + -` | Never sent to the browser. |
 | API key | none | | Constant `SSE_CHAT_API_KEY`, then env `SSE_CHAT_API_KEY`, then the screen. Stored with autoload off; shown as its last four characters. |
 | Caller | `stream` | `stream`, `buffered-json` | `buffered-json` appears only when the library is installed. |
 | Max output tokens | 600 | 64 to 4,000 | A `length` finish shows "Answer cut short". |

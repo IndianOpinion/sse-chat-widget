@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The Model setting accepts a provider model id only: up to 128 letters, digits and `. _ : / @ + -`, starting with a letter, digit or `@`. Anything else (markup, spaces, quotes, control characters) is refused with a field error and the old value is kept, as the base URL already was. Before, any 128 characters without control characters were stored (#26).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

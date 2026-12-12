@@ -86,10 +86,17 @@ final class Plugin
     }
 
     /**
-     * Tables for must-use installs are created on the first admin page load.
+     * Tables for must-use installs, and after an update that changes the
+     * schema, are created on the first admin page load by a user who can
+     * manage the plugin. admin_init also fires for anonymous admin-ajax and
+     * admin-post requests and for subscribers' profile pages; those never
+     * run the install.
      */
     public static function maybeInstall(): void
     {
+        if (!current_user_can(self::capability('settings'))) {
+            return;
+        }
         if (Schema::needsInstall()) {
             global $wpdb;
             (new Schema($wpdb))->install();

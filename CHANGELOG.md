@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The schema install on `admin_init` (must-use installs, and after an update) runs only for a user with the settings capability. `admin_init` also fires for anonymous `admin-ajax.php` requests and subscribers' profile pages, which could run it before (#28).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

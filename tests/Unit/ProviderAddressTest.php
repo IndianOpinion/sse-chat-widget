@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IndianOpinion\SseChatWidget\Tests\Unit;
 
+use IndianOpinion\SseChatWidget\Admin\SettingsPage;
 use IndianOpinion\SseChatWidget\Model\CallerFactory;
 use IndianOpinion\SseChatWidget\Model\ChatRequest;
 use IndianOpinion\SseChatWidget\Model\ProviderAddress;
@@ -130,6 +131,14 @@ final class ProviderAddressTest extends TestCase
             static fn (): array => ['203.0.113.9', '2606:4700::1111']
         );
         self::assertInstanceOf(StreamingCaller::class, $factory->make());
+    }
+
+    public function testTheStatusBoxSaysWhyCallsAreRefused(): void
+    {
+        $private = static fn (): array => ['10.1.2.3'];
+        self::assertStringContainsString('10.1.2.3', SettingsPage::providerAddress(new Settings(['base_url' => 'https://llm.internal.example/v1']), $private));
+        self::assertSame('ok', SettingsPage::providerAddress(new Settings(['base_url' => 'https://api.example.com/v1']), static fn (): array => ['203.0.113.9']));
+        self::assertSame('not set', SettingsPage::providerAddress(new Settings(['base_url' => ''])));
     }
 
     public function testLocalhostIsNotResolved(): void

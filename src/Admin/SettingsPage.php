@@ -10,6 +10,7 @@ use IndianOpinion\SseChatWidget\Limits\WpdbCounterStore;
 use IndianOpinion\SseChatWidget\Log\Schema;
 use IndianOpinion\SseChatWidget\Model\CallerFactory;
 use IndianOpinion\SseChatWidget\Model\LlmJsonAsker;
+use IndianOpinion\SseChatWidget\Model\ProviderAddress;
 use IndianOpinion\SseChatWidget\Plugin;
 use IndianOpinion\SseChatWidget\Settings;
 use IndianOpinion\SseChatWidget\Support\SystemClock;
@@ -242,6 +243,7 @@ final class SettingsPage
             'Configured' => $settings->isConfigured() ? 'yes' : 'no',
             'Kill switch' => $kill['on'] ? 'on (' . $kill['source'] . ')' : 'off',
             'Caller' => $settings->string('caller') . ($factory->notice() !== null ? ' (falls back to stream)' : ''),
+            'Provider address' => self::providerAddress($settings),
             'Retriever' => is_object($custom) ? 'custom (' . get_class($custom) . ')' : 'keyword',
             'Vector index' => 'not shipped in 0.1.0 (format fixed; see docs/ARCHITECTURE.md)',
             'Messages today' => $snapshot['messages'] . ' of ' . $settings->int('daily_messages'),
@@ -434,6 +436,18 @@ final class SettingsPage
         }
         submit_button($label, 'secondary', 'submit', false);
         echo '</form>';
+    }
+
+    /**
+     * "ok", or why model calls to the base URL are refused (issue 32).
+     */
+    public static function providerAddress(Settings $settings, ?\Closure $resolve = null): string
+    {
+        $base = $settings->string('base_url');
+        if ($base === '') {
+            return 'not set';
+        }
+        return (new ProviderAddress($resolve))->refusal($base, true) ?? 'ok';
     }
 
     private static function text(string $field, string $label, string $value, string $help): void

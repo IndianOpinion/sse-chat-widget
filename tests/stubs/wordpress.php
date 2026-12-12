@@ -541,3 +541,54 @@ class WP_User
     {
     }
 }
+
+// REST.
+/** @var list<array{0: string, 1: string, 2: array<string, mixed>}> */
+$GLOBALS['__stub_rest_routes'] = [];
+function register_rest_route(string $namespace, string $route, array $args = []): bool
+{
+    $GLOBALS['__stub_rest_routes'][] = [$namespace, $route, $args];
+    return true;
+}
+
+class WP_HTTP_Response
+{
+    /** @var array<string, string> */
+    public array $headers = [];
+
+    public function __construct(public mixed $data = null, public int $status = 200)
+    {
+    }
+
+    public function header(string $key, string $value, bool $replace = true): void
+    {
+        $this->headers[$key] = $value;
+    }
+
+    /** @return array<string, string> */
+    public function get_headers(): array
+    {
+        return $this->headers;
+    }
+}
+
+class WP_REST_Response extends WP_HTTP_Response
+{
+}
+
+class WP_REST_Request
+{
+    public function __construct(private string $method = 'GET', private string $route = '')
+    {
+    }
+
+    public function get_method(): string
+    {
+        return $this->method;
+    }
+
+    public function get_route(): string
+    {
+        return $this->route;
+    }
+}

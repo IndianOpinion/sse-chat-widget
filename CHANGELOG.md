@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- WP-CLI applies the plugin's capabilities to an explicit `--user`. `kill` and `ask` need the settings capability, `logs export` the log-read capability and `logs purge` the log-delete capability; a user without it gets an error and nothing changes. Before, `wp sse-chat kill on --user=<subscriber>` turned the kill switch on. Without `--user` the CLI is trusted like the shell, as before (#27).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

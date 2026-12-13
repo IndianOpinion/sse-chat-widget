@@ -184,8 +184,8 @@ final class SettingsPage
         if ($settings->bool('enabled') && !$settings->isConfigured()) {
             $messages[] = 'Chat widget: the provider URL, model or API key is missing, so the chat refuses every question (not_configured).';
         }
-        if (!Schema::needsInstall() && !Schema::healthy()) {
-            $messages[] = 'Chat widget: the log tables are missing columns (' . (string) get_option(Schema::STATUS_OPTION, '') . '). Logging is blocked until this is fixed; answers still stream.';
+        if (Schema::recordedMissing() !== '') {
+            $messages[] = 'Chat widget: the log tables are missing columns (' . Schema::recordedMissing() . '). Logging is blocked until this is fixed; answers still stream.';
         }
         global $wpdb;
         $stats = new Stats(new WpdbCounterStore($wpdb), $settings, new SystemClock());

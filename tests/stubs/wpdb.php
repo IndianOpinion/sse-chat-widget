@@ -20,6 +20,11 @@ class wpdb
     public array $log = [];
     /** @var list<array<string, mixed>> */
     private array $lastResult = [];
+    /**
+     * When set, a statement matching this pattern fails as denied DDL
+     * would: nothing runs and query() returns false.
+     */
+    public ?string $refuse = null;
 
     public function __construct(private ?mysqli $conn = null, string $prefix = 'wp_')
     {
@@ -68,6 +73,10 @@ class wpdb
         $this->log[] = $query;
         $this->last_error = '';
         $this->lastResult = [];
+        if ($this->refuse !== null && preg_match($this->refuse, $query) === 1) {
+            $this->last_error = 'Refused by the test';
+            return false;
+        }
         if ($this->conn === null) {
             $this->last_error = 'No database connection';
             return false;
@@ -148,11 +157,28 @@ class wpdb
 }
 // phpcs:enable
 
+/**
+ * Creates a missing table and, as core's dbDelta does, adds a column an
+ * existing table lacks. Failures are not reported, as in core.
+ */
 function dbDelta(string|array $queries): array
 {
     global $wpdb;
     foreach ((array) $queries as $q) {
         $wpdb->query((string) preg_replace('/^\s*CREATE TABLE /i', 'CREATE TABLE IF NOT EXISTS ', $q));
+        if (preg_match('/CREATE TABLE (\w+) \((.*)\)/s', $q, $m) !== 1) {
+            continue;
+        }
+        $have = $wpdb->get_col('SHOW COLUMNS FROM ' . $m[1], 0);
+        foreach (preg_split('/\R/', $m[2]) ?: [] as $line) {
+            $line = rtrim(trim($line), ',');
+            if (preg_match('/^(\w+)\s/', $line, $c) !== 1 || in_array(strtoupper($c[1]), ['PRIMARY', 'KEY', 'UNIQUE', 'INDEX'], true)) {
+                continue;
+            }
+            if ($have !== [] && !in_array($c[1], $have, true)) {
+                $wpdb->query('ALTER TABLE ' . $m[1] . ' ADD COLUMN ' . $line);
+            }
+        }
     }
     return [];
 }

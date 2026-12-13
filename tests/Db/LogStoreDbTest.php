@@ -239,4 +239,33 @@ final class LogStoreDbTest extends DbTestCase
         $this->db->query('ALTER TABLE wptest_sse_chat_messages DROP COLUMN notes');
         self::assertSame(['sse_chat_messages.notes'], $schema->verify());
     }
+
+    /** Issue #46: a partial migration is not stamped, and is retried. */
+    public function testAPartialMigrationIsNotStampedAndIsRetried(): void
+    {
+        // An administrator's admin load, the one that runs the upgrade.
+        \WpStub::$userId = 1;
+        \WpStub::$caps['manage_options'] = true;
+        $this->db->query('ALTER TABLE wptest_sse_chat_messages DROP COLUMN notes');
+        update_option(Schema::VERSION_OPTION, '0');
+        $this->db->refuse = '/^\s*(ALTER|CREATE)\b/i';
+        Plugin::maybeInstall();
+        self::assertSame(['sse_chat_messages.notes'], (new Schema($this->db))->verify());
+        self::assertSame('0', get_option(Schema::VERSION_OPTION), 'not stamped while a column is missing');
+        self::assertSame('sse_chat_messages.notes', Schema::recordedMissing());
+        self::assertFalse(Schema::healthy());
+        ob_start();
+        SettingsPage::notices();
+        self::assertStringContainsString('missing columns (sse_chat_messages.notes)', (string) ob_get_clean(), 'the notice still shows');
+
+        $this->db->refuse = null;
+        Plugin::maybeInstall();
+        self::assertSame([], (new Schema($this->db))->verify());
+        self::assertSame(Schema::VERSION, get_option(Schema::VERSION_OPTION), 'stamped once the column is there');
+        self::assertSame('', Schema::recordedMissing());
+        self::assertTrue(Schema::healthy());
+        ob_start();
+        SettingsPage::notices();
+        self::assertStringNotContainsString('missing columns', (string) ob_get_clean());
+    }
 }

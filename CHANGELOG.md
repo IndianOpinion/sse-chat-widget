@@ -8,6 +8,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Schema upgrades: `sse_chat_db_version` is stamped only when every log
+  table column exists. Before, `Schema::install()` recorded the missing
+  columns and then stamped the version anyway, so after a failed or
+  partial migration (an `ALTER` denied to the database user, a process
+  killed between statements, `dbDelta` skipping a column add) the install
+  never ran again and logging stayed blocked until the version option was
+  reset by hand. Now the next admin load retries until the schema is
+  whole. The missing-columns notice still shows meanwhile (#46).
 - Streaming over curl no longer fails on PHP 8.1. The transport used
   `CURLOPT_XFERINFOFUNCTION`, which PHP defines only from 8.2, so every
   streamed answer on 8.1 stopped with an undefined-constant error. On 8.1

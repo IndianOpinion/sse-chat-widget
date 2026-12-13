@@ -108,8 +108,13 @@ final class Schema
             dbDelta($sql);
         }
         $missing = $this->verify();
-        update_option(self::VERSION_OPTION, self::VERSION);
         update_option(self::STATUS_OPTION, $missing === [] ? 'ok' : implode(',', $missing), false);
+        // Stamp the version only when every column exists. After a failed
+        // or partial migration the old version stays, so the next admin
+        // load runs install() again.
+        if ($missing === []) {
+            update_option(self::VERSION_OPTION, self::VERSION);
+        }
         return $missing;
     }
 
@@ -134,6 +139,16 @@ final class Schema
     public static function healthy(): bool
     {
         return get_option(self::STATUS_OPTION, '') === 'ok';
+    }
+
+    /**
+     * The missing columns the last install() recorded, or an empty string
+     * when it found none or has not run.
+     */
+    public static function recordedMissing(): string
+    {
+        $status = (string) get_option(self::STATUS_OPTION, '');
+        return $status === 'ok' ? '' : $status;
     }
 
     public static function needsInstall(): bool

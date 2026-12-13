@@ -652,7 +652,9 @@ citations, tokens), `sse_chat_request_refused` (code, ip hash),
 
 Schema changes go through `dbDelta` and are verified afterwards by reading
 the columns back; a missing column shows an admin notice and blocks
-logging (case 82) rather than writing partial rows.
+logging (case 82) rather than writing partial rows. The schema version is
+recorded only when every column is there, so a failed or partial
+migration is tried again on the next admin load.
 
 ## 7. Configuration and sensible defaults
 
